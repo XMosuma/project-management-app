@@ -7,4 +7,5 @@ export const projectsApi = {
   update: (id, payload) => api.put(`/projects/${id}`, payload).then((res) => res.data.data),
   remove: (id) => api.delete(`/projects/${id}`),
   invite: (id, payload) => api.post(`/projects/${id}/invite`, payload).then((res) => res.data.data),
+  removeMember: (id, userId) => api.delete(`/projects/${id}/members/${userId}`).then((res) => res.data.data),
 };

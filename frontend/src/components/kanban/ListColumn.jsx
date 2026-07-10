@@ -4,7 +4,7 @@ import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import CardItem from './CardItem';
 
-export default function ListColumn({ list, onDeleteList, onDeleteCard, onCreateCard }) {
+export default function ListColumn({ list, onDeleteList, onDeleteCard, onCreateCard, onOpenCard }) {
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -71,7 +71,13 @@ export default function ListColumn({ list, onDeleteList, onDeleteCard, onCreateC
       <div ref={setDroppableRef} className="flex-1 space-y-2 px-2 pb-2">
         <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
           {list.cards.map((card) => (
-            <CardItem key={card.id} card={card} onDelete={onDeleteCard} />
+            <CardItem
+              key={card.id}
+              card={card}
+              listName={list.name}
+              onDelete={onDeleteCard}
+              onOpen={onOpenCard}
+            />
           ))}
         </SortableContext>
 

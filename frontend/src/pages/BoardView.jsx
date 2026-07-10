@@ -11,8 +11,10 @@ import { SortableContext, horizontalListSortingStrategy, arrayMove } from '@dnd-
 import { boardsApi } from '../api/boards';
 import { listsApi } from '../api/lists';
 import { cardsApi } from '../api/cards';
+import { projectsApi } from '../api/projects';
 import Navbar from '../components/layout/Navbar';
 import ListColumn from '../components/kanban/ListColumn';
+import CardModal from '../components/kanban/CardModal';
 
 export default function BoardView() {
   const { boardId } = useParams();
@@ -23,6 +25,9 @@ export default function BoardView() {
   const [showListForm, setShowListForm] = useState(false);
   const [listName, setListName] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const [projectMembers, setProjectMembers] = useState([]);
+  const [selectedCardId, setSelectedCardId] = useState(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -36,7 +41,11 @@ export default function BoardView() {
     setLoading(true);
     boardsApi
       .get(boardId)
-      .then((data) => setBoard(normalize(data)))
+      .then((data) => {
+        setBoard(normalize(data));
+        return projectsApi.get(data.project_id);
+      })
+      .then((project) => setProjectMembers(project.members || []))
       .catch(() => setError('Could not load this board.'))
       .finally(() => setLoading(false));
   }
@@ -109,6 +118,28 @@ export default function BoardView() {
 
   function findListByCardId(cardId) {
     return board.lists.find((l) => l.cards.some((c) => c.id === cardId));
+  }
+
+  // Called by CardModal after a successful title/description/due_date/assignee change,
+  // so the summary shown on the board (title, due date, assignee chips) stays in sync.
+  function handleCardUpdated(updatedCard) {
+    setBoard((prev) => ({
+      ...prev,
+      lists: prev.lists.map((l) => ({
+        ...l,
+        cards: l.cards.map((c) => (c.id === updatedCard.id ? { ...c, ...updatedCard } : c)),
+      })),
+    }));
+  }
+
+  function handleCardDeletedFromModal(cardId) {
+    setBoard((prev) => ({
+      ...prev,
+      lists: prev.lists.map((l) => ({
+        ...l,
+        cards: l.cards.filter((c) => c.id !== cardId),
+      })),
+    }));
   }
 
   function handleDragEnd(event) {
@@ -263,6 +294,7 @@ export default function BoardView() {
                 onDeleteList={handleDeleteList}
                 onDeleteCard={handleDeleteCard}
                 onCreateCard={handleCreateCard}
+                onOpenCard={setSelectedCardId}
               />
             ))}
           </SortableContext>
@@ -272,6 +304,16 @@ export default function BoardView() {
           )}
         </div>
       </DndContext>
+
+      {selectedCardId && (
+        <CardModal
+          cardId={selectedCardId}
+          projectMembers={projectMembers}
+          onClose={() => setSelectedCardId(null)}
+          onUpdated={handleCardUpdated}
+          onDeleted={handleCardDeletedFromModal}
+        />
+      )}
     </div>
   );
 }
