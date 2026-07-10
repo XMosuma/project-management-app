@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BoardController;
 use App\Http\Controllers\Api\CardController;
+use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\ListController;
 use App\Http\Controllers\Api\ProjectController;
 use Illuminate\Support\Facades\Route;
@@ -50,5 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/cards/{card}/labels', [CardController::class, 'attachLabels']);
     Route::delete('/cards/{card}/labels', [CardController::class, 'detachLabels']);
 
-    // Comment routes will be added here next.
+    // Comments (nested under a card for index/store; flat for update/destroy)
+    Route::get('/cards/{card}/comments', [CommentController::class, 'index']);
+    Route::post('/cards/{card}/comments', [CommentController::class, 'store']);
+    Route::put('/comments/{comment}', [CommentController::class, 'update']);
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
 });
