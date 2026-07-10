@@ -1,4 +1,13 @@
 # project-management-app
+# Make it executable
+cd ~/project-management-app
+chmod +x dev.sh
+
+# run 
+./dev.sh
+
+# Start php artisan serve (Laravel on http://127.0.0.1:8000)
+# Start npm run dev (Vite on http://localhost:5173)
 
 # Create a blank migration
 php artisan make:migration create_projects_table
